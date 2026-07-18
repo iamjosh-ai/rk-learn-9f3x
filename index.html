@@ -22,6 +22,7 @@
     --bg:#161310; --panel:#1f1a14; --panel2:#2a2219; --line:#3a3026;
     --ink:#ece3d4; --muted:#b3a590; --accent:#5cb36b; --accent2:#2f7d43;
     --ok:#6fbf73; --bad:#c75b4a; --warn:#c9952b; --lock:#8a7d6a;
+    --xp:#d9a441; --xp-hi:#f0c46a; --ember:#e0743a;
     --r:10px; --mono:"Cascadia Code",ui-monospace,Consolas,monospace;
     --sans:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
@@ -159,11 +160,69 @@
   .block.match .tile.done{border-color:var(--ok);background:rgba(111,191,115,.12);cursor:default;opacity:.75}
   .block.match .tile.flash{border-color:var(--bad);background:rgba(199,91,74,.14)}
   .block.match .score{font-size:13px;color:var(--muted);margin-top:10px}
+  /* ---- game layer (XP / level / streak) ---- */
+  .hud-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:5px 11px;color:var(--ink);
+    cursor:pointer;white-space:nowrap;min-height:32px;line-height:1}
+  .hud-chip:hover,.hud-chip:focus-visible{border-color:var(--xp)}
+  .hud-chip .lv{color:var(--xp-hi);font-weight:700}
+  .hud-chip .xp{color:var(--muted)}
+  .hud-chip .sk{color:var(--ember)}
+  .hud-chip .rank{color:var(--muted);font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  #xp-strip{height:3px;background:var(--line);flex:0 0 auto}
+  #xp-strip>div{height:100%;width:0;background:linear-gradient(90deg,var(--xp),var(--xp-hi));
+    transition:width .25s ease;box-shadow:0 0 6px rgba(217,164,65,.5)}
+  #toast-host{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;
+    gap:8px;padding:0 12px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+  .toast{pointer-events:auto;max-width:520px;width:100%;background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--xp);border-radius:10px;padding:11px 14px;color:var(--ink);font-size:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(12px);transition:opacity .2s ease,transform .2s ease}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.level{border-left-color:var(--xp-hi);background:linear-gradient(100deg,var(--panel),rgba(217,164,65,.14))}
+  .toast.badge{border-left-color:var(--ember)}
+  .toast .t-ico{margin-right:8px}
+  .toast .t-sub{color:var(--muted);font-size:12px;margin-top:2px;font-family:var(--mono)}
+  @media (prefers-reduced-motion: reduce){
+    #xp-strip>div,.toast{transition:none}
+  }
+  /* dashboard */
+  .gauge-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .gauge-card .gc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .gauge-card .gc-rank{font-family:var(--mono);font-size:19px;color:var(--xp-hi)}
+  .gauge-card .gc-xp{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .gauge-card canvas{width:100%;height:150px;display:block;margin-top:10px}
+  .gauge-card .gc-cap{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
+  .dash-h{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:22px 0 10px;
+    border-bottom:1px solid var(--line);padding-bottom:6px}
+  .badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .badge-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+  .badge-tile.earned{border-color:var(--xp)}
+  .badge-tile .stamp{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;
+    clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:var(--line);color:var(--muted)}
+  .badge-tile.earned .stamp{background:linear-gradient(160deg,var(--xp),var(--xp-hi));color:#1a1208}
+  .badge-tile .bname{font-size:10.5px;line-height:1.25;color:var(--muted)}
+  .badge-tile.earned .bname{color:var(--ink)}
+  .badge-tile .blk{font-size:9px;color:var(--lock);letter-spacing:.3px}
+  .review-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .review-card .rloc{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .review-card .rq{font-weight:600;color:var(--ink)}
+  .review-card .ra{color:var(--muted);margin-top:8px;display:none}
+  .review-card.show .ra{display:block}
+  .review-card .rhint{color:var(--muted);font-size:12px;margin-top:6px}
+  .review-card .rrate{display:none;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .review-card.show .rrate{display:flex}
+  .review-card .rrate button{font-size:13px;padding:8px 14px;min-height:40px}
+  .review-card .rrate button.r-got{border-color:var(--ok)}
+  .review-card .rrate button.r-shaky{border-color:var(--warn)}
+  .review-card .rrate button.r-missed{border-color:var(--bad)}
   /* mobile */
   @media (max-width:700px){
     header{padding:8px 12px;gap:8px;padding-top:max(8px,env(safe-area-inset-top))}
     header h1{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #staging-meta,#progress-meta,#reset-btn{display:none}
+    .hud-chip .rank{display:none}
+    .hud-chip{font-size:11px;padding:5px 9px}
     .icon-btn{display:inline-block}
     #search-box{width:auto;flex:1;min-width:0}
     main{padding:16px 14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}
@@ -192,12 +251,20 @@
   <input id="search-box" type="search" placeholder="Search course…" autocomplete="off" aria-label="Search course">
   <span class="meta" id="progress-meta"></span>
   <button class="ghost" id="reset-btn" title="Clear all progress">Reset progress</button>
+  <button class="hud-chip" id="hud-chip" title="Your progress" aria-label="Open your progress dashboard">
+    <span class="lv" id="hud-lv">Lv 1</span>
+    <span class="rank" id="hud-rank">Trainee</span>
+    <span class="xp" id="hud-xp">⚡0</span>
+    <span class="sk" id="hud-sk">🔥0</span>
+  </button>
 </header>
+<div id="xp-strip"><div id="xp-fill"></div></div>
 <div class="layout">
   <nav id="nav"></nav>
   <div class="nav-backdrop" id="nav-backdrop"></div>
   <main><div class="wrap" id="content"><div class="empty">Loading…</div></div></main>
 </div>
+<div id="toast-host" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -230,13 +297,167 @@
   }
 
   /* ---------- state ---------- */
+  function defaultGame(){
+    return { xp:0, level:1, awarded:{}, badges:{},
+             streak:{count:0,lastDay:null,best:0}, daily:{day:null,xp:0,goal:50} };
+  }
   function loadState(){
-    try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s&&s.progress){ if(!s.recall) s.recall={}; return s; } }catch(e){}
-    return { schemaVersion:1, progress:{}, recall:{} };
+    let s=null;
+    try{ s=JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
+    if(!(s&&s.progress)) return { schemaVersion:2, progress:{}, recall:{}, game:defaultGame() };
+    if(!s.recall) s.recall={};
+    // migrate recall string ratings -> SRS objects {r, due, interval, reps}
+    for(const k in s.recall){ const v=s.recall[k];
+      if(typeof v==="string"){ s.recall[k]={ r:v, due:0, interval:1, reps:(v==="got"?1:0) }; } }
+    // migrate game
+    if(!s.game){ s.game=defaultGame(); }
+    else {
+      const g=defaultGame(); // fill any missing keys on old game objects
+      s.game=Object.assign(g, s.game);
+      s.game.streak=Object.assign(g.streak, s.game.streak||{});
+      s.game.daily=Object.assign(g.daily, s.game.daily||{});
+      if(!s.game.awarded) s.game.awarded={};
+      if(!s.game.badges) s.game.badges={};
+    }
+    s.schemaVersion=2;
+    return s;
   }
   function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   function unitPassed(u){ const p=state.progress[keyOf(u)]; return !!(p&&p.passed); }
   function unitUnlocked(idx){ return idx===0 || unitPassed(SEQ[idx-1]); }
+
+  /* ---------- game layer: XP · levels · streak · toast ---------- */
+  const LEVELS=[
+    {level:1,title:"Trainee",floor:0},
+    {level:2,title:"Graduate",floor:100},
+    {level:3,title:"Junior Reliability Engineer",floor:300},
+    {level:4,title:"Reliability Engineer",floor:600},
+    {level:5,title:"Senior Reliability Engineer",floor:1000},
+    {level:6,title:"RAMS Specialist",floor:1600},
+    {level:7,title:"RAMS Lead",floor:2400},
+    {level:8,title:"RAMS Master",floor:3500}
+  ];
+  function levelFor(xp){
+    let cur=LEVELS[0];
+    for(const L of LEVELS){ if(xp>=L.floor) cur=L; else break; }
+    const nx=LEVELS.find(L=>L.floor>xp)||null;
+    return { level:cur.level, title:cur.title, floor:cur.floor, next:nx?nx.floor:null };
+  }
+  function dayNum(ts){ const d=new Date(ts); d.setHours(0,0,0,0); return Math.round(d.getTime()/86400000); }
+  function todayDay(){ return dayNum(Date.now()); }
+  function touchStreak(){
+    const t=todayDay(), sk=state.game.streak;
+    if(sk.lastDay===t){/* already counted today */}
+    else if(sk.lastDay===t-1){ sk.count=(sk.count||0)+1; sk.lastDay=t; }
+    else { sk.count=1; sk.lastDay=t; }
+    if(sk.count>(sk.best||0)) sk.best=sk.count;
+    const dl=state.game.daily;
+    if(dl.day!==t){ dl.day=t; dl.xp=0; }
+  }
+  function awardXp(amount, srcKey){
+    const g=state.game;
+    if(srcKey){ if(g.awarded[srcKey]) return 0; g.awarded[srcKey]=true; }
+    if(amount<=0){ saveState(); return 0; }
+    touchStreak();
+    const before=levelFor(g.xp).level;
+    g.xp+=amount; g.daily.xp+=amount;
+    const after=levelFor(g.xp); g.level=after.level;
+    saveState(); updateHud();
+    showToast("⚡ +"+amount+" XP", null, "");
+    if(after.level>before) showToast("Level "+after.level+" · "+after.title, "Rank up. Reliability climbing.", "level");
+    if(typeof checkBadges==="function") checkBadges();
+    return amount;
+  }
+  function updateHud(){
+    if(!state||!state.game) return;
+    const g=state.game, lf=levelFor(g.xp);
+    const set=(id,txt)=>{ const e=$("#"+id); if(e) e.textContent=txt; };
+    set("hud-lv","Lv "+lf.level); set("hud-rank",lf.title);
+    set("hud-xp","⚡"+g.xp); set("hud-sk","🔥"+(g.streak.count||0));
+    const fill=$("#xp-fill");
+    if(fill){
+      let pct=100;
+      if(lf.next!=null) pct=Math.max(0,Math.min(100,(g.xp-lf.floor)/(lf.next-lf.floor)*100));
+      fill.style.width=pct+"%";
+    }
+  }
+  function showToast(msg, sub, kind){
+    const host=$("#toast-host"); if(!host) return;
+    const t=el("div","toast"+(kind?(" "+kind):""));
+    const m=el("div"); m.textContent=msg; t.appendChild(m);
+    if(sub){ const s=el("div","t-sub"); s.textContent=sub; t.appendChild(s); }
+    t.onclick=()=>dismiss();
+    host.appendChild(t);
+    while(host.children.length>3) host.firstChild.remove();
+    requestAnimationFrame(()=>t.classList.add("show"));
+    const life=setTimeout(dismiss, 2600);
+    function dismiss(){ clearTimeout(life); t.classList.remove("show"); setTimeout(()=>{ if(t.parentNode) t.remove(); },220); }
+  }
+
+  /* ---------- badges ---------- */
+  function firstTryCount(){ return Object.values(state.progress).filter(p=>p&&p.firstTryPass).length; }
+  function moduleMastered(){
+    const byMod={};
+    SEQ.forEach(u=>{ (byMod[u.moduleId]=byMod[u.moduleId]||[]).push(u); });
+    return Object.values(byMod).some(list=>list.length>0 && list.every(unitPassed));
+  }
+  function recallGotCount(){
+    return Object.values(state.recall||{}).filter(v=> v==="got" || (v&&v.r==="got")).length;
+  }
+  function simsOpenedAll(){
+    const ids=Object.keys(SIMS||{}); if(!ids.length) return false;
+    return ids.every(id=>state.game.awarded["sim:"+id]);
+  }
+  const BADGES=[
+    {id:"first-steps",  icon:"🎓", name:"First Steps",     desc:"Master your first stage.",              test:()=>SEQ.some(unitPassed)},
+    {id:"flawless",     icon:"🎯", name:"Flawless",        desc:"Pass a phase test first attempt.",       test:()=>firstTryCount()>=1},
+    {id:"perfectionist",icon:"💎", name:"Perfectionist",   desc:"Five stages mastered first try.",        test:()=>firstTryCount()>=5},
+    {id:"module-master",icon:"📐", name:"Module Master",   desc:"Master every stage of a module.",        test:()=>moduleMastered()},
+    {id:"course-complete",icon:"🏆",name:"Course Complete",desc:"Master every stage in the course.",      test:()=>SEQ.length>0 && SEQ.every(unitPassed)},
+    {id:"curious",      icon:"🔬", name:"Curious",         desc:"Try every interactive simulation.",      test:()=>simsOpenedAll()},
+    {id:"sharp-recall", icon:"🧠", name:"Sharp Recall",    desc:"Rate ten cards as 'Got it'.",            test:()=>recallGotCount()>=10},
+    {id:"consistent",   icon:"🔥", name:"Consistent",      desc:"Keep a seven-day streak.",               test:()=>(state.game.streak.count||0)>=7},
+    {id:"committed",    icon:"⚙️", name:"Committed",        desc:"Keep a thirty-day streak.",              test:()=>(state.game.streak.count||0)>=30}
+  ];
+  function checkBadges(){
+    let changed=false;
+    BADGES.forEach(b=>{
+      if(state.game.badges[b.id]) return;
+      let ok=false; try{ ok=!!b.test(); }catch(e){}
+      if(ok){ state.game.badges[b.id]=Date.now(); changed=true; showToast("🏅 Badge · "+b.name, b.desc, "badge"); }
+    });
+    if(changed) saveState();
+  }
+
+  /* ---------- spaced repetition (SM-2-lite) ---------- */
+  function rateRecall(rkey, val, isReview){
+    if(!state.recall) state.recall={};
+    let e=state.recall[rkey];
+    if(typeof e==="string" || !e) e={ r:e||null, due:todayDay(), interval:1, reps:0 };
+    if(val==="missed"){ e.interval=0; e.reps=0; }
+    else if(val==="shaky"){ e.interval=1; }
+    else { e.reps=(e.reps||0)+1; e.interval=Math.min(60,Math.max(1,(e.interval||1)*2)); }
+    e.r=val; e.due=todayDay()+e.interval;
+    state.recall[rkey]=e; saveState();
+    if(isReview) awardXp(2, null);
+    else awardXp(val==="got"?5:(val==="shaky"?3:1), "recall:"+rkey);
+  }
+  function recallMeta(rkey){
+    const h=rkey.lastIndexOf("#"); if(h<0) return null;
+    const key=rkey.slice(0,h), bi=+rkey.slice(h+1);
+    const idx=SEQ.findIndex(x=>keyOf(x)===key); if(idx<0) return null;
+    const u=SEQ[idx]; const b=(u.unit.blocks||[])[bi];
+    if(!b || b.type!=="recall") return null;
+    return { u, idx, bi, q:b.q, a:b.a };
+  }
+  function dueCards(){
+    const t=todayDay(), out=[];
+    for(const k in (state.recall||{})){
+      const e=state.recall[k]; const due=(typeof e==="object")?e.due:0;
+      if(due<=t){ const m=recallMeta(k); if(m && unitUnlocked(m.idx)) out.push({rkey:k, meta:m}); }
+    }
+    return out;
+  }
 
   /* ---------- sequence build (spiral vs block) ---------- */
   function buildSequence(){
@@ -262,6 +483,13 @@
   /* ---------- navigation sidebar ---------- */
   function renderNav(){
     const nav = $("#nav"); nav.textContent="";
+    // pinned dashboard entry (game home) — always available
+    const dashRow=el("div","unit"+(current==="dash"?" active":""));
+    const dico=el("span","ico open-dot"); dico.textContent="🎮";
+    const dlab=el("span","label"); dlab.textContent="Your progress";
+    dashRow.appendChild(dico); dashRow.appendChild(dlab);
+    dashRow.onclick=()=>openDashboard();
+    nav.appendChild(dashRow);
     // group SEQ by module for display, but lock state follows SEQ order
     let lastMod = null, modDiv=null;
     SEQ.forEach((u,i)=>{
@@ -338,10 +566,11 @@
       const a=el("div","a"); a.textContent=b.a; fc.appendChild(a);
       e.appendChild(fc);
       const rate=el("div","rate");
-      const prior=(state.recall&&state.recall[rkey])||null;
+      const priorRec=state.recall&&state.recall[rkey];
+      const prior=priorRec?(typeof priorRec==="string"?priorRec:priorRec.r):null;
       [["got","Got it","r-got"],["shaky","Shaky","r-shaky"],["missed","Missed","r-missed"]].forEach(([val,lbl,cls])=>{
         const btn=el("button",cls+(prior===val?" on":"")); btn.textContent=lbl;
-        btn.onclick=()=>{ if(!state.recall) state.recall={}; state.recall[rkey]=val; saveState();
+        btn.onclick=()=>{ rateRecall(rkey, val, false);
           rate.querySelectorAll("button").forEach(x=>x.classList.remove("on")); btn.classList.add("on"); };
         rate.appendChild(btn);
       });
@@ -363,6 +592,7 @@
           o.classList.add(correct?"correct":"wrong");
           if(!correct){ const opts=e.querySelectorAll(".opt"); if(opts[b.answer]) opts[b.answer].classList.add("correct"); }
           fb.textContent=(correct?"✔ Correct. ":"✗ Not quite. ")+(b.explain||"");
+          if(correct) awardXp(5, "qc:"+(u?keyOf(u):"?")+"#"+bi);
         };
         e.appendChild(o);
       });
@@ -375,7 +605,7 @@
       const q=el("div","q"); q.textContent=b.q; e.appendChild(q);
       const a=el("div","a"); a.textContent=b.a; e.appendChild(a);
       const t=el("a","link"); t.textContent="Reveal answer"; t.style.fontSize="13px";
-      t.onclick=()=>{ e.classList.add("show"); t.style.display="none"; renderMath(e); };
+      t.onclick=()=>{ e.classList.add("show"); t.style.display="none"; renderMath(e); awardXp(2,"predict:"+(u?keyOf(u):"?")+"#"+bi); };
       e.appendChild(t);
       return e;
     }
@@ -400,6 +630,7 @@
         if(sel.dataset.key===t.dataset.key){
           sel.classList.remove("sel"); sel.classList.add("done"); t.classList.add("done");
           done++; score.textContent=done+" / "+total+" matched"+(done===total?" — complete ✔":""); sel=null;
+          if(done===total) awardXp(10,"match:"+(u?keyOf(u):"?")+"#"+bi);
         } else {
           const a=sel,b2=t; [a,b2].forEach(x=>x.classList.add("flash"));
           a.classList.remove("sel"); sel=null;
@@ -452,7 +683,7 @@
       const b=el("b"); b.textContent=(ctl.fmt?ctl.fmt(ctl.val):ctl.val);
       lab.appendChild(span); lab.appendChild(b);
       const inp=el("input"); inp.type="range"; inp.min=ctl.min; inp.max=ctl.max; inp.step=ctl.step; inp.value=ctl.val;
-      inp.oninput=()=>{ vals[ctl.id]=parseFloat(inp.value); b.textContent=(ctl.fmt?ctl.fmt(vals[ctl.id]):vals[ctl.id]); draw(); };
+      inp.oninput=()=>{ vals[ctl.id]=parseFloat(inp.value); b.textContent=(ctl.fmt?ctl.fmt(vals[ctl.id]):vals[ctl.id]); draw(); awardXp(3,"sim:"+id); };
       wrap.appendChild(lab); wrap.appendChild(inp); controls.appendChild(wrap);
     });
     function draw(){
@@ -860,10 +1091,15 @@
       const got=results.filter(r=>r.ok).length;
       v.textContent="✗ Not yet mastered ("+got+"/"+results.length+" correct). Mastery requires 100%. Review, then retake — the question set will reshuffle. (attempt "+p.attempts+")";
     }
+    if(allOk && p.attempts===1) p.firstTryPass=true;
     state.progress[keyOf(u)]=p; saveState();
     c.querySelector(".unit-title").insertAdjacentElement("afterend", v);
     renderMath(c);
     renderNav();
+    if(allOk){
+      awardXp(100, "master:"+keyOf(u));
+      if(p.attempts===1) awardXp(50, "flawless:"+keyOf(u));
+    }
     // offer retake / continue
     const bar=c.querySelector(".footer-nav"); bar.textContent="";
     if(allOk){
@@ -883,13 +1119,168 @@
 
   /* ---------- top-level render ---------- */
   function render(){
-    renderNav();
+    renderNav(); updateHud();
+    if(current==="dash"){ renderDashboard(); return; }
     if(current==null){ current=0; }
     if(!unitUnlocked(current)){ // safety: snap to last unlocked
       let i=0; while(i+1<SEQ.length && unitPassed(SEQ[i])) i++; current=i;
     }
     if(activeTest){ renderTest(); return; }
     renderLesson(SEQ[current]);
+  }
+  function openDashboard(){ current="dash"; activeTest=null; closeNav(); clearSearch(); render(); window.scrollTo(0,0); }
+
+  /* ---------- dashboard (game home) ---------- */
+  function statCard(label, value){
+    const card=el("div"); card.style.cssText="flex:1;min-width:96px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px";
+    const v=el("div"); v.style.cssText="font-family:var(--mono);font-size:22px;color:var(--xp-hi)"; v.textContent=value;
+    const l=el("div"); l.style.cssText="font-size:12px;color:var(--muted);margin-top:2px"; l.textContent=label;
+    card.appendChild(v); card.appendChild(l); return card;
+  }
+  // signature: reliability-growth curve gauge (echoes the Duane/Crow-AMSAA sims)
+  function drawGauge(canvas){
+    const dpr=window.devicePixelRatio||1;
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if(!w||!h) return;
+    canvas.width=w*dpr; canvas.height=h*dpr;
+    const ctx=canvas.getContext("2d"); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
+    const cs=getComputedStyle(document.documentElement);
+    const brass=cs.getPropertyValue("--xp").trim()||"#d9a441";
+    const brassHi=cs.getPropertyValue("--xp-hi").trim()||"#f0c46a";
+    const line=cs.getPropertyValue("--line").trim()||"#3a3026";
+    const muted=cs.getPropertyValue("--muted").trim()||"#b3a590";
+    const pad={l:12,r:12,t:16,b:20};
+    const x0=pad.l, x1=w-pad.r, y0=h-pad.b, y1=pad.t;
+    const maxXp=LEVELS[LEVELS.length-1].floor;
+    const g=state.game, xp=Math.min(g.xp,maxXp), a=0.6;
+    // log x-axis (Duane log-log identity) so early gains visibly move the marker
+    const lnorm=v=>Math.log10((v||0)+1)/Math.log10(maxXp+1);
+    const frac=lnorm(xp);
+    const fx=t=>x0+t*(x1-x0);
+    const fy=t=>y0-Math.pow(t,a)*(y0-y1);
+    const curve=(fromT,toT)=>{ ctx.beginPath(); const N=64; for(let i=0;i<=N;i++){ const t=fromT+(toT-fromT)*i/N; const x=fx(t),y=fy(t); i?ctx.lineTo(x,y):ctx.moveTo(x,y);} };
+    // baseline
+    ctx.strokeStyle=line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y0); ctx.stroke();
+    // rank ticks at level thresholds (log-positioned)
+    LEVELS.forEach(L=>{ const x=fx(lnorm(L.floor)); ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+4); ctx.stroke(); });
+    // filled area under earned segment
+    curve(0,Math.max(0.001,frac)); ctx.lineTo(fx(frac),y0); ctx.lineTo(fx(0),y0); ctx.closePath();
+    ctx.fillStyle="rgba(217,164,65,0.15)"; ctx.fill();
+    // dim full curve, then brass up to marker
+    curve(0,1); ctx.strokeStyle=line; ctx.lineWidth=2; ctx.stroke();
+    curve(0,Math.max(0.001,frac)); ctx.strokeStyle=brass; ctx.lineWidth=2.5; ctx.stroke();
+    // marker
+    const mx=fx(frac), my=fy(frac);
+    ctx.fillStyle=brassHi; ctx.beginPath(); ctx.arc(mx,my,4.5,0,2*Math.PI); ctx.fill();
+    ctx.strokeStyle=brass; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(mx,my,7.5,0,2*Math.PI); ctx.stroke();
+    // axis labels
+    ctx.fillStyle=muted; ctx.font="10px "+ (cs.getPropertyValue("--mono").trim()||"monospace");
+    ctx.textAlign="left"; ctx.fillText("reliability", x0, y1+2);
+    ctx.textAlign="right"; ctx.fillText("experience →", x1, y0+15);
+  }
+  function renderDashboard(){
+    const c=$("#content"); c.textContent="";
+    const g=state.game, lf=levelFor(g.xp);
+    const wrap=el("div");
+    const title=el("h2","unit-title"); title.textContent="Your progress"; wrap.appendChild(title);
+    const crumb=el("div","crumb"); crumb.textContent=lf.title+" · level "+lf.level; wrap.appendChild(crumb);
+
+    // signature gauge card
+    const gc=el("div","gauge-card");
+    const gh=el("div","gc-head");
+    const gr=el("div","gc-rank"); gr.textContent="Lv "+lf.level+" · "+lf.title;
+    const gx=el("div","gc-xp"); gx.textContent=lf.next!=null?("⚡"+g.xp+" / "+lf.next):("⚡"+g.xp+" · max rank");
+    gh.appendChild(gr); gh.appendChild(gx); gc.appendChild(gh);
+    const cv=el("canvas"); gc.appendChild(cv);
+    const cap=el("div","gc-cap"); cap.textContent="Your reliability growth — every action moves the marker up the curve"; gc.appendChild(cap);
+    wrap.appendChild(gc);
+
+    // stat row
+    const row=el("div"); row.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+    const mastered=SEQ.filter(unitPassed).length;
+    const earned=Object.keys(g.badges||{}).length;
+    row.appendChild(statCard("stages mastered", mastered+" / "+SEQ.length));
+    row.appendChild(statCard("day streak", (g.streak.count||0)+" 🔥"));
+    row.appendChild(statCard("today", "⚡"+(g.daily.day===todayDay()?g.daily.xp:0)+" / "+g.daily.goal));
+    row.appendChild(statCard("cards due", String(dueCards().length)));
+    row.appendChild(statCard("badges", earned+" / "+BADGES.length));
+    wrap.appendChild(row);
+
+    // daily goal + streak panel
+    const dToday=(g.daily.day===todayDay())?g.daily.xp:0;
+    const goal=g.daily.goal||50, met=dToday>=goal;
+    const dp=el("div"); dp.style.cssText="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px";
+    const dpTop=el("div"); dpTop.style.cssText="display:flex;justify-content:space-between;align-items:baseline;gap:10px";
+    const dpL=el("div"); dpL.style.cssText="font-size:14px;color:var(--ink)"; dpL.textContent="Daily goal";
+    const dpR=el("div"); dpR.style.cssText="font-family:var(--mono);font-size:13px;color:"+(met?"var(--ok)":"var(--muted)");
+    dpR.textContent=met?("✔ "+dToday+" / "+goal+" XP"):("⚡"+dToday+" / "+goal+" XP");
+    dpTop.appendChild(dpL); dpTop.appendChild(dpR); dp.appendChild(dpTop);
+    const gbar=el("div"); gbar.style.cssText="height:8px;background:var(--line);border-radius:6px;margin-top:10px;overflow:hidden";
+    const gfill=el("div"); const gp=Math.max(0,Math.min(100,dToday/goal*100));
+    gfill.style.cssText="height:100%;width:"+gp+"%;background:"+(met?"var(--ok)":"linear-gradient(90deg,var(--xp),var(--xp-hi))"); gbar.appendChild(gfill);
+    dp.appendChild(gbar);
+    const skLine=el("div"); skLine.style.cssText="font-size:12px;color:var(--muted);margin-top:10px";
+    skLine.textContent="🔥 "+(g.streak.count||0)+"-day streak  ·  best "+(g.streak.best||0)+(met?"  ·  goal met today":"  ·  earn "+(goal-dToday)+" more today");
+    dp.appendChild(skLine);
+    wrap.appendChild(dp);
+
+    // due for review (spaced repetition)
+    const rsec=el("div"); wrap.appendChild(rsec);
+    function reviewCard(d, repaint){
+      const card=el("div","review-card");
+      const loc=el("div","rloc"); loc.textContent=d.meta.u.moduleTitle+" · "+d.meta.u.stageTitle; card.appendChild(loc);
+      const q=el("div","rq"); q.textContent="Recall: "+d.meta.q; card.appendChild(q);
+      const hint=el("div","rhint"); hint.textContent="Tap to reveal — answer in your head first."; card.appendChild(hint);
+      const a=el("div","ra"); a.textContent=d.meta.a; card.appendChild(a);
+      const rate=el("div","rrate");
+      [["got","Got it","r-got"],["shaky","Shaky","r-shaky"],["missed","Missed","r-missed"]].forEach(([val,lbl,cls])=>{
+        const btn=el("button",cls); btn.textContent=lbl;
+        btn.onclick=(ev)=>{ ev.stopPropagation(); rateRecall(d.rkey,val,true); repaint(); };
+        rate.appendChild(btn);
+      });
+      card.appendChild(rate);
+      card.onclick=(ev)=>{ if(ev.target.closest(".rrate")) return;
+        if(!card.classList.contains("show")){ card.classList.add("show"); hint.textContent="How well did you recall it?"; renderMath(card); } };
+      return card;
+    }
+    function paintReview(){
+      rsec.textContent="";
+      const due=dueCards();
+      const rh=el("div","dash-h"); rh.textContent="Due for review"+(due.length?(" ("+due.length+")"):""); rsec.appendChild(rh);
+      if(!due.length){ const e2=el("div"); e2.style.cssText="color:var(--muted);font-size:14px;padding:2px 0 6px"; e2.textContent="All caught up. Nothing due today."; rsec.appendChild(e2); return; }
+      due.forEach(d=>rsec.appendChild(reviewCard(d, paintReview)));
+    }
+    paintReview();
+
+    // badges
+    const bh=el("div","dash-h"); bh.textContent="Badges"; wrap.appendChild(bh);
+    const grid=el("div","badge-grid");
+    BADGES.forEach(b=>{
+      const earnedB=!!g.badges[b.id];
+      const tile=el("div","badge-tile"+(earnedB?" earned":""));
+      const st=el("div","stamp"); st.textContent=earnedB?b.icon:"🔒"; tile.appendChild(st);
+      const nm=el("div","bname"); nm.textContent=b.name; tile.appendChild(nm);
+      const meta=el("div","blk"); meta.textContent=earnedB?"earned":b.desc; tile.appendChild(meta);
+      grid.appendChild(tile);
+    });
+    wrap.appendChild(grid);
+
+    // reset (hidden in mobile header, lives here)
+    const reset=el("button","ghost"); reset.style.marginTop="24px"; reset.textContent="Reset all progress";
+    reset.onclick=()=>{
+      if(confirm("Clear all course progress and game state? This cannot be undone.")){
+        state={schemaVersion:2,progress:{},recall:{},game:defaultGame()}; saveState();
+        current=0; activeTest=null; render();
+      }
+    };
+    wrap.appendChild(reset);
+    c.appendChild(wrap);
+
+    requestAnimationFrame(()=>drawGauge(cv));
+    if(!renderDashboard._resizeBound){
+      renderDashboard._resizeBound=true;
+      window.addEventListener("resize",()=>{ const cc=$("#content"); const cvv=cc&&cc.querySelector(".gauge-card canvas"); if(cvv) drawGauge(cvv); });
+    }
   }
 
   /* ---------- mobile nav drawer ---------- */
@@ -970,15 +1361,18 @@
   function boot(){
     if(typeof CURRICULUM==="undefined"){ $("#content").innerHTML=""; $("#content").textContent="curriculum.js not found or invalid."; return; }
     CUR=CURRICULUM; state=loadState(); buildSequence();
+    saveState(); // persist any schema/recall/game migration performed on load
     current=0;
     // resume at first unmastered unlocked unit
     let i=0; while(i+1<SEQ.length && unitPassed(SEQ[i])) i++; current=i;
     render();
     $("#reset-btn").onclick=()=>{
       if(confirm("Clear all course progress? This cannot be undone.")){
-        state={schemaVersion:1,progress:{},recall:{}}; saveState(); current=0; activeTest=null; render();
+        state={schemaVersion:2,progress:{},recall:{},game:defaultGame()}; saveState(); current=0; activeTest=null; render();
       }
     };
+    const chip=$("#hud-chip"); if(chip) chip.onclick=()=>openDashboard();
+    updateHud();
     // mobile drawer
     $("#nav-toggle").onclick=toggleNav;
     $("#nav-backdrop").onclick=closeNav;

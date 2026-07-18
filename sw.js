@@ -13,7 +13,7 @@
    code changes. The old cache is deleted on activate, so the phone
    pulls the new version on next open.
    ============================================================ */
-const CACHE_VERSION = "rams-v2";
+const CACHE_VERSION = "rams-v3";
 const CACHE_NAME = "rams-course-" + CACHE_VERSION;
 
 /* Core shell — relative paths so it works under a /repo-name/ subpath. */
